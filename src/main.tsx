@@ -14,6 +14,7 @@ function App() {
   const [channel, setChannel] = useState('Not connected');
   const [channelId, setChannelId] = useState('');
   const [googleEmail, setGoogleEmail] = useState('');
+  const [googleName, setGoogleName] = useState('');
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('Select your Downloads folder and import your schedule files.');
@@ -44,14 +45,15 @@ function App() {
     try {
       setError('');
       setMessage('Checking Chrome sign-in and connecting to YouTube…');
-      const profile = await getChromeProfile();
       const token = await getToken(true);
+      const profile = await getChromeProfile(token);
       const target = await getChannel(token);
       setChannel(target.title);
       setChannelId(target.id);
       setGoogleEmail(profile.email);
+      setGoogleName(profile.name);
       setConnected(true);
-      setMessage(`Verified destination: ${target.title} (${target.id}) via ${profile.email}. Automatic uploads can now start.`);
+      setMessage(`Verified destination: ${target.title} (${target.id}) via ${profile.name} (${profile.email}). Automatic uploads can now start.`);
     } catch (e) {
       setConnected(false);
       setChannel('Not connected');
@@ -68,6 +70,7 @@ function App() {
       setChannel('Not connected');
       setChannelId('');
       setGoogleEmail('');
+      setGoogleName('');
       setAutoStarted(false);
       await disconnectGoogle();
       setMessage('Google authorization cache cleared. Click Connect YouTube and sign in again, selecting the intended channel identity if Google presents a channel chooser.');
@@ -187,7 +190,7 @@ function App() {
         </div>
         <div className="connected">
           <span className={connected ? 'dot green' : 'dot'} />
-          {connected ? <span>{channel}<small style={{ display: 'block', fontSize: 10, opacity: .7 }}>{googleEmail} · {channelId}</small></span> : 'Not connected'}
+          {connected ? <span>{channel}<small style={{ display: 'block', fontSize: 10, opacity: .7 }}>{googleName || googleEmail}{googleEmail ? ` · ${googleEmail}` : ''} · {channelId}</small></span> : 'Not connected'}
         </div>
       </header>
 
