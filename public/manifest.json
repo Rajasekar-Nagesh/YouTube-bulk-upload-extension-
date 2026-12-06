@@ -19,7 +19,10 @@
     "client_id": "988128745992-2l31ktr76ipeufndoscc2e5baovtu5ji.apps.googleusercontent.com",
     "scopes": [
       "https://www.googleapis.com/auth/youtube.upload",
-      "https://www.googleapis.com/auth/youtube.readonly"
+      "https://www.googleapis.com/auth/youtube.readonly",
+      "openid",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/userinfo.email"
     ]
   }
 }
