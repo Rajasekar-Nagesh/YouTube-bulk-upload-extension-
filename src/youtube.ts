@@ -6,20 +6,20 @@ export interface YouTubeChannel {
   customUrl?: string;
   thumbnail?: string;
 }
-export interface GoogleProfile { email: string; id: string; }
+export interface GoogleProfile { email: string; id: string; name: string; picture?: string; }
 
 const API = 'https://www.googleapis.com/upload/youtube/v3/videos';
 
-export async function getChromeProfile(): Promise<GoogleProfile> {
-  // Keep this cast local: @types/chrome versions differ on the Promise overload.
-  const getProfileUserInfo = chrome.identity.getProfileUserInfo as unknown as (
-    details: { accountStatus: 'ANY' }
-  ) => Promise<{ email: string; id: string }>;
-  const profile = await getProfileUserInfo({ accountStatus: 'ANY' });
-  if (!profile.email) {
-    throw new Error('Chrome itself is not signed in. Sign in to the Chrome browser profile with the same personal Gmail account that owns your YouTube channel. Being signed in only on youtube.com is not enough for this extension authentication method. Then reload the extension and try again.');
-  }
-  return { email: profile.email, id: profile.id };
+export async function getChromeProfile(token: string): Promise<GoogleProfile> {
+  // Chrome profile info only exposes the primary browser account email. Use the OAuth token
+  // to retrieve the identity that actually authorized this extension.
+  const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error(`Could not retrieve the connected Google account profile (${response.status}): ${await response.text()}`);
+  const profile = await response.json() as { email?: string; sub?: string; name?: string; picture?: string };
+  if (!profile.email && !profile.name) throw new Error('Google authenticated successfully, but did not return account profile details. Check that the profile and email permissions were granted, then reconnect.');
+  return { email: profile.email || '', id: profile.sub || '', name: profile.name || profile.email || 'Google account', picture: profile.picture };
 }
 
 export async function getToken(interactive = true): Promise<string> {
